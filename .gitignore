@@ -1,0 +1,40 @@
+# Build outputs & caches
+bin/
+obj/
+out/
+*.dll
+*.pdb
+*.mdb
+*.user
+*.suo
+
+# User-extracted game assets & compiled shader bundles (NEVER commit copyrighted assets)
+ModPack/
+UserData/
+ExportedProject/
+BuildAssetBundles/
+imp_rip_work/
+AssetRipper.Settings.imp_backup.json
+*.bundle
+*.png
+*.jpg
+*.ogg
+*.wav
+*.shader
+*.shadergraph
+*.mat
+*.so
+*.dat
+*.apk
+*.tar.gz
+*.tar.zst
+*.zip
+
+# Logs, local overrides & secrets
+*.log
+*.txt
+.env
+.vs/
+.idea/
+__pycache__/
+*.pyc

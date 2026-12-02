@@ -1,0 +1,73 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>InjectionMoldProtocol</AssemblyName>
+    <RootNamespace>InjectionMoldProtocol</RootNamespace>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <TargetFramework>net6.0</TargetFramework>
+    <LangVersion>11.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CopyLocalLockFileAssemblies>False</CopyLocalLockFileAssemblies>
+
+    <!--
+      Portable Vampire Survivors & MelonLoader / LemonGX path resolution:
+      Override via:
+        dotnet build -c Release -p:VampireSurvivorsDir="C:\Program Files (x86)\Steam\steamapps\common\Vampire Survivors"
+      or directly:
+        dotnet build -c Release -p:InteropDir="/path/to/Il2CppAssemblies" -p:MelonLoaderNet6Dir="/path/to/MelonLoader/net6"
+    -->
+    <VampireSurvivorsDir Condition="'$(VampireSurvivorsDir)' == '' and Exists('C:\Program Files (x86)\Steam\steamapps\common\Vampire Survivors')">C:\Program Files (x86)\Steam\steamapps\common\Vampire Survivors</VampireSurvivorsDir>
+    <VampireSurvivorsDir Condition="'$(VampireSurvivorsDir)' == '' and Exists('C:\Program Files\Epic Games\VampireSurvivors')">C:\Program Files\Epic Games\VampireSurvivors</VampireSurvivorsDir>
+    <VampireSurvivorsDir Condition="'$(VampireSurvivorsDir)' == '' and Exists('C:\XboxGames\Vampire Survivors\Content')">C:\XboxGames\Vampire Survivors\Content</VampireSurvivorsDir>
+
+    <InteropDir Condition="'$(InteropDir)' == '' and '$(VampireSurvivorsDir)' != ''">$(VampireSurvivorsDir)\MelonLoader\Il2CppAssemblies</InteropDir>
+    <MelonLoaderNet6Dir Condition="'$(MelonLoaderNet6Dir)' == '' and '$(VampireSurvivorsDir)' != ''">$(VampireSurvivorsDir)\MelonLoader\net6</MelonLoaderNet6Dir>
+    <MelonLoaderNet6Dir Condition="'$(MelonLoaderNet6Dir)' == '' and '$(InteropDir)' != ''">$(InteropDir)</MelonLoaderNet6Dir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Core MelonLoader & Harmony references -->
+    <Reference Include="MelonLoader">
+      <HintPath>$(MelonLoaderNet6Dir)/MelonLoader.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(MelonLoaderNet6Dir)/0Harmony.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Il2CppInterop.Runtime">
+      <HintPath>$(MelonLoaderNet6Dir)/Il2CppInterop.Runtime.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>$(MelonLoaderNet6Dir)/Newtonsoft.Json.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+
+    <!-- Vampire Survivors & Unity IL2CPP Interop references (auto-included from InteropDir) -->
+    <Reference Include="$(InteropDir)/Il2CppVampireSurvivors.Runtime.dll" Private="False" />
+    <Reference Include="$(InteropDir)/Il2CppPauseSystem.dll" Private="False" />
+    <Reference Include="$(InteropDir)/Il2CppPhaserPort.dll" Private="False" />
+    <Reference Include="$(InteropDir)/Il2CppSirenix.Serialization.dll" Private="False" />
+    <Reference Include="$(InteropDir)/Il2CppMAScripts.dll" Private="False" />
+    <Reference Include="$(InteropDir)/Il2CppQFSW.MOP2.dll" Private="False" Condition="Exists('$(InteropDir)/Il2CppQFSW.MOP2.dll')" />
+    <Reference Include="$(InteropDir)/Il2CppUniTask.dll" Private="False" Condition="Exists('$(InteropDir)/Il2CppUniTask.dll')" />
+    <Reference Include="$(InteropDir)/Il2Cppmscorlib.dll" Private="False" />
+    <Reference Include="$(InteropDir)/Il2CppSystem.dll" Private="False" />
+    <Reference Include="$(InteropDir)/Il2CppSystem.Core.dll" Private="False" />
+    <Reference Include="$(InteropDir)/Il2CppNewtonsoft.Json.dll" Private="False" />
+    <Reference Include="$(InteropDir)/Il2Cppl2localization.dll" Private="False" />
+    <Reference Include="$(InteropDir)/UnityEngine.dll" Private="False" />
+    <Reference Include="$(InteropDir)/UnityEngine.CoreModule.dll" Private="False" />
+    <Reference Include="$(InteropDir)/UnityEngine.Physics2DModule.dll" Private="False" />
+    <Reference Include="$(InteropDir)/UnityEngine.AudioModule.dll" Private="False" />
+    <Reference Include="$(InteropDir)/UnityEngine.AssetBundleModule.dll" Private="False" />
+    <Reference Include="$(InteropDir)/UnityEngine.AndroidJNIModule.dll" Private="False" Condition="Exists('$(InteropDir)/UnityEngine.AndroidJNIModule.dll')" />
+    <Reference Include="$(InteropDir)/UnityEngine.ImageConversionModule.dll" Private="False" />
+    <Reference Include="$(InteropDir)/UnityEngine.UI.dll" Private="False" />
+    <Reference Include="$(InteropDir)/UnityEngine.UIModule.dll" Private="False" />
+    <Reference Include="$(InteropDir)/UnityEngine.TextRenderingModule.dll" Private="False" />
+    <Reference Include="$(InteropDir)/Unity.TextMeshPro.dll" Private="False" />
+    <Reference Include="$(InteropDir)/Il2CppDOTween.dll" Private="False" Condition="Exists('$(InteropDir)/Il2CppDOTween.dll')" />
+    <Reference Include="$(InteropDir)/Il2CppProCamera2D.dll" Private="False" Condition="Exists('$(InteropDir)/Il2CppProCamera2D.dll')" />
+  </ItemGroup>
+</Project>

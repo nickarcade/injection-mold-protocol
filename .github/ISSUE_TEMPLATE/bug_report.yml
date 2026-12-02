@@ -1,0 +1,61 @@
+name: Bug Report
+description: Report a gameplay, loader, or extraction bug in Injection Mold Protocol (PC or Android)
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **IMPORTANT — Do NOT Report Shader Issues from AssetRipper Free**
+        >
+        > **AssetRipper Premium** (`ShaderExportMode: 2`) is highly recommended for properly decompiled shaders and any other assets that require Premium export.
+        >
+        > While **AssetRipper Free** is okay to use, it outputs `DummyShader` stubs instead of HLSL/ShaderLab shaders, causing the mod to fall back to Vampire Survivors' built-in 2D materials. **Because of this limitation, shader, lighting, trail, or VFX glitches that occur when using AssetRipper Free (or without a compiled `imp_shaders_*.bundle`) are expected and MUST NOT be reported here.**
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Pre-submission Checks
+      description: Confirm before submitting your issue.
+      options:
+        - label: I legally own both Vampire Survivors and the donor game, and did NOT attach copyrighted assets or logs containing personal info.
+          required: true
+        - label: If this is a shader/VFX visual issue, I confirm I used AssetRipper Premium (`ShaderExportMode 2`) and compiled `imp_shaders_pc.bundle` or `imp_shaders_android.bundle`. (Do NOT report shader issues if you used AssetRipper Free.)
+          required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform & Mod Loader
+      options:
+        - PC — Steam (MelonLoader)
+        - PC — Xbox for PC / Microsoft Store (MelonLoader)
+        - PC — Epic Games Store (MelonLoader)
+        - Android — LemonGX + CLI-Anything
+    validations:
+      required: true
+
+  - type: dropdown
+    id: assetripper_tier
+    attributes:
+      label: AssetRipper Version Used
+      options:
+        - AssetRipper Premium (Decompiled Shaders)
+        - AssetRipper Free (Fallback 2D Shaders — do not report shader/VFX glitches)
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and steps to reproduce it.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant MelonLoader / LemonGX Log Excerpt
+      description: Paste relevant lines from `MelonLoader/Latest.log` (especially `[IMP]` lines or exceptions).
+      render: text

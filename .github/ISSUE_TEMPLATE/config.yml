@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Local Extraction & Shader Pipeline Guide
+    url: https://github.com/nickarcade/injection-mold-protocol#local-asset--shader-extraction-assetripper-premium--free
+    about: Read the AssetRipper Premium vs Free shader notes before reporting visual or VFX issues.
