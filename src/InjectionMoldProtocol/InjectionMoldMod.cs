@@ -136,6 +136,11 @@ public class InjectionMoldMod : MelonMod
 			null,
 			AccessTools.Method(typeof(PackDlcPatches), nameof(PackDlcPatches.MegaSealPanel_Start_Postfix)));
 
+		ApplyExplicitPatch(h, log, "DLCSealItem.RefreshText",
+			AccessTools.Method(typeof(DLCSealItem), "RefreshText"),
+			null,
+			AccessTools.Method(typeof(PackDlcPatches), nameof(PackDlcPatches.DLCSealItem_RefreshText_Postfix)));
+
 		log.Msg($"All {ModConstants.PackDlcTitle} v3.2.0 explicit Harmony patches applied cleanly.");
 	}
 

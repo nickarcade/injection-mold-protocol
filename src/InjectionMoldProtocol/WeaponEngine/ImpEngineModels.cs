@@ -92,6 +92,8 @@ internal sealed class ImpWeaponParams
 	[JsonProperty("shadowSprite")] public string ShadowSprite { get; set; } = string.Empty;
 	[JsonProperty("audioClip")] public string AudioClip { get; set; } = string.Empty;
 	[JsonProperty("explosionAudioClip")] public string ExplosionAudioClip { get; set; } = string.Empty;
+	[JsonProperty("keywords")] public List<string> Keywords { get; set; } = new List<string>();
+	[JsonProperty("factionKeywords")] public List<string> FactionKeywords { get; set; } = new List<string>();
 	[JsonProperty("serializedFields")] public Dictionary<string, JToken> SerializedFields { get; set; } = new Dictionary<string, JToken>(StringComparer.OrdinalIgnoreCase);
 	[JsonProperty("vfxFamilies")] public Dictionary<string, ImpVfxFamilyDef> VfxFamilies { get; set; } = new Dictionary<string, ImpVfxFamilyDef>(StringComparer.OrdinalIgnoreCase);
 
@@ -214,6 +216,8 @@ internal static class ImpParamCatalog
 				ExplosionSprite = def.ExplosionSprite,
 				AudioClip = def.AudioClip,
 				ExplosionAudioClip = def.ExplosionAudioClip,
+				Keywords = def.Keywords != null ? new List<string>(def.Keywords) : new List<string>(),
+				FactionKeywords = def.FactionKeywords != null ? new List<string>(def.FactionKeywords) : new List<string>(),
 			};
 		}
 	}

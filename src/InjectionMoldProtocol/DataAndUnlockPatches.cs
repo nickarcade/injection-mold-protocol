@@ -300,6 +300,19 @@ internal static class PackDlcPatches
 		return true;
 	}
 
+	private static void ApplySealTitleOverride(DLCSealItem item)
+	{
+		if ((Object)(object)item != (Object)null && item._type == ModConstants.PackContentGroup && (Object)(object)item._Name != (Object)null)
+		{
+			item._Name.text = ModConstants.PackDlcTitle;
+		}
+	}
+
+	internal static void DLCSealItem_RefreshText_Postfix(DLCSealItem __instance)
+	{
+		ApplySealTitleOverride(__instance);
+	}
+
 	internal static void MegaSealPanel_Start_Postfix(MegaSealPanel __instance)
 	{
 		if ((Object)(object)__instance == (Object)null)
@@ -309,6 +322,8 @@ internal static class PackDlcPatches
 		try
 		{
 			ModRegistryAndLocalization.EnsurePackDlcRegistered();
+			ModRegistryAndLocalization.InjectLocalization();
+			bool found = false;
 			if (__instance._dlcSealItems != null)
 			{
 				for (int i = 0; i < __instance._dlcSealItems.Count; i++)
@@ -316,11 +331,22 @@ internal static class PackDlcPatches
 					DLCSealItem item = __instance._dlcSealItems[i];
 					if ((Object)(object)item != (Object)null && item._type == ModConstants.PackContentGroup)
 					{
-						return;
+						ApplySealTitleOverride(item);
+						found = true;
 					}
 				}
 			}
-			__instance.SpawnDLC(ModConstants.PackContentGroup);
+			if (!found)
+			{
+				__instance.SpawnDLC(ModConstants.PackContentGroup);
+				if (__instance._dlcSealItems != null)
+				{
+					for (int i = 0; i < __instance._dlcSealItems.Count; i++)
+					{
+						ApplySealTitleOverride(__instance._dlcSealItems[i]);
+					}
+				}
+			}
 		}
 		catch (Exception ex)
 		{

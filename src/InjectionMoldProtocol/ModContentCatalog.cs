@@ -151,80 +151,169 @@ internal static class ModContentCatalog
 		return _statusByKind.TryGetValue(kind, out def);
 	}
 
+	private static void GetEffectiveWeaponKeywords(WeaponDef weapon, out List<string> factionKeywords, out List<string> keywords)
+	{
+		factionKeywords = weapon.FactionKeywords ??= new List<string>();
+		keywords = weapon.Keywords ??= new List<string>();
+		if (factionKeywords.Count > 0 || keywords.Count > 0) return;
+
+		if (WeaponEngine.ImpParamCatalog.TryGet(weapon.WeaponId, out WeaponEngine.ImpWeaponParams wp))
+		{
+			if (wp.FactionKeywords != null && wp.FactionKeywords.Count > 0)
+			{
+				factionKeywords.AddRange(wp.FactionKeywords);
+			}
+			if (wp.Keywords != null && wp.Keywords.Count > 0)
+			{
+				keywords.AddRange(wp.Keywords);
+			}
+		}
+	}
+
+	private static bool HasAnyOverlap(List<string> a, List<string> b)
+	{
+		if (a == null || b == null || a.Count == 0 || b.Count == 0) return false;
+		for (int i = 0; i < a.Count; i++)
+		{
+			string ai = a[i];
+			if (string.IsNullOrEmpty(ai)) continue;
+			for (int j = 0; j < b.Count; j++)
+			{
+				if (string.Equals(ai, b[j], StringComparison.OrdinalIgnoreCase)) return true;
+			}
+		}
+		return false;
+	}
+
+	private static int CountOverlap(List<string> a, List<string> b)
+	{
+		if (a == null || b == null || a.Count == 0 || b.Count == 0) return 0;
+		int count = 0;
+		for (int i = 0; i < a.Count; i++)
+		{
+			string ai = a[i];
+			if (string.IsNullOrEmpty(ai)) continue;
+			for (int j = 0; j < b.Count; j++)
+			{
+				if (string.Equals(ai, b[j], StringComparison.OrdinalIgnoreCase))
+				{
+					count++;
+					break;
+				}
+			}
+		}
+		return count;
+	}
+
+	internal static bool MatchesWeaponKeywords(CharacterDef charDef, List<string> weaponFactions, List<string> weaponKeywords)
+	{
+		if (charDef == null) return false;
+		if (weaponFactions != null && weaponFactions.Count > 0)
+		{
+			if (!HasAnyOverlap(charDef.FactionKeywords, weaponFactions)) return false;
+		}
+		if (weaponKeywords != null && weaponKeywords.Count > 0)
+		{
+			if (!HasAnyOverlap(charDef.Keywords, weaponKeywords)) return false;
+		}
+		return true;
+	}
+
 	/// <summary>
-	/// Resolves whether a newly equipped weapon has a keyword mismatch against the active player character
-	/// and returns the matching Squad System follower CharacterDef (or null if the player already matches).
+	/// Resolves whether a newly equipped weapon has a faction/keyword mismatch against the active player character
+	/// and returns an active or newly recruited compatible Squad System follower CharacterDef (or null if the player matches).
 	/// </summary>
-	public static CharacterDef FindSquadFollowerForWeapon(WeaponDef weapon, CharacterDef playerChar)
+	public static CharacterDef FindSquadFollowerForWeapon(WeaponDef weapon, CharacterDef playerChar, IEnumerable<CharacterDef> activeFollowers = null)
 	{
 		EnsureLoaded();
 		if (weapon == null) return null;
 
-		bool hasKeywords = weapon.Keywords != null && weapon.Keywords.Count > 0;
-		bool hasExplicit = !string.IsNullOrEmpty(weapon.SquadFollowerCharKey);
-		if (!hasKeywords && !hasExplicit) return null;
-
-		// If the player character natively wields this weapon (starting weapon or evolution of starting weapon), no follower is needed.
-		if (playerChar != null && playerChar.StartingWeaponId != 0 &&
-			(playerChar.StartingWeaponId == weapon.WeaponId || playerChar.StartingWeaponId == weapon.EvolvesFromId))
-		{
-			return null;
-		}
-
-		// If the player character shares at least one keyword with the weapon, they can wield it directly without spawning a follower.
-		if (hasKeywords && playerChar?.Keywords != null && playerChar.Keywords.Count > 0)
-		{
-			foreach (string wkw in weapon.Keywords)
-			{
-				if (string.IsNullOrEmpty(wkw)) continue;
-				foreach (string pkw in playerChar.Keywords)
-				{
-					if (string.Equals(wkw, pkw, StringComparison.OrdinalIgnoreCase))
-					{
-						return null;
-					}
-				}
-			}
-		}
-
-		// Mismatch detected! Resolve the compatible NPC follower:
-		// 1. Explicit SquadFollowerCharKey override
-		if (hasExplicit && TryGetCharacterByKey(weapon.SquadFollowerCharKey, out CharacterDef explicitDef))
+		if (!string.IsNullOrEmpty(weapon.SquadFollowerCharKey) &&
+			TryGetCharacterByKey(weapon.SquadFollowerCharKey, out CharacterDef explicitDef))
 		{
 			if (playerChar == null || !string.Equals(explicitDef.Key, playerChar.Key, StringComparison.OrdinalIgnoreCase))
 			{
 				return explicitDef;
 			}
+			return null;
 		}
 
-		// 2. Character whose starting weapon matches this weapon (or its base weapon if evolved)
-		foreach (CharacterDef cand in Characters)
+		GetEffectiveWeaponKeywords(weapon, out List<string> wf, out List<string> wk);
+		if (wf.Count == 0 && wk.Count == 0) return null;
+
+		if (playerChar != null)
 		{
-			if (cand == null || (playerChar != null && string.Equals(cand.Key, playerChar.Key, StringComparison.OrdinalIgnoreCase))) continue;
-			if (cand.StartingWeaponId != 0 && (cand.StartingWeaponId == weapon.WeaponId || cand.StartingWeaponId == weapon.EvolvesFromId))
+			if (playerChar.StartingWeaponId != 0 &&
+				(playerChar.StartingWeaponId == weapon.WeaponId || playerChar.StartingWeaponId == weapon.EvolvesFromId))
 			{
-				return cand;
+				return null;
+			}
+			if (MatchesWeaponKeywords(playerChar, wf, wk)) return null;
+		}
+
+		// Reuse an already-active compatible squad follower before recruiting a new one.
+		if (activeFollowers != null)
+		{
+			foreach (CharacterDef af in activeFollowers)
+			{
+				if (af == null) continue;
+				if ((af.StartingWeaponId != 0 && (af.StartingWeaponId == weapon.WeaponId || af.StartingWeaponId == weapon.EvolvesFromId)) ||
+					MatchesWeaponKeywords(af, wf, wk))
+				{
+					return af;
+				}
 			}
 		}
 
-		// 3. First custom character sharing at least one keyword with the weapon
-		if (hasKeywords)
+		List<CharacterDef> bestCandidates = new List<CharacterDef>();
+		int bestScore = int.MinValue;
+
+		foreach (CharacterDef cand in Characters)
 		{
-			foreach (CharacterDef cand in Characters)
+			if (cand == null) continue;
+			if (playerChar != null && string.Equals(cand.Key, playerChar.Key, StringComparison.OrdinalIgnoreCase)) continue;
+			bool isSignature = cand.StartingWeaponId != 0 &&
+				(cand.StartingWeaponId == weapon.WeaponId || cand.StartingWeaponId == weapon.EvolvesFromId);
+			if (cand.AlwaysHidden && !isSignature) continue;
+			if (!MatchesWeaponKeywords(cand, wf, wk)) continue;
+
+			int score = 0;
+			if (playerChar != null)
 			{
-				if (cand?.Keywords == null || cand.Keywords.Count == 0) continue;
-				if (playerChar != null && string.Equals(cand.Key, playerChar.Key, StringComparison.OrdinalIgnoreCase)) continue;
-				foreach (string wkw in weapon.Keywords)
-				{
-					if (string.IsNullOrEmpty(wkw)) continue;
-					foreach (string ckw in cand.Keywords)
-					{
-						if (string.Equals(wkw, ckw, StringComparison.OrdinalIgnoreCase))
-						{
-							return cand;
-						}
-					}
-				}
+				score += CountOverlap(cand.FactionKeywords, playerChar.FactionKeywords) * 10;
+				score += CountOverlap(cand.Keywords, playerChar.Keywords) * 2;
+			}
+			if (isSignature)
+			{
+				score += 10;
+			}
+
+			if (score > bestScore)
+			{
+				bestScore = score;
+				bestCandidates.Clear();
+				bestCandidates.Add(cand);
+			}
+			else if (score == bestScore)
+			{
+				bestCandidates.Add(cand);
+			}
+		}
+
+		if (bestCandidates.Count > 0)
+		{
+			if (bestCandidates.Count == 1) return bestCandidates[0];
+			return bestCandidates[UnityEngine.Random.Range(0, bestCandidates.Count)];
+		}
+
+		// Fallback for packages without keyword arrays: match the character owning this weapon or its base evolution.
+		foreach (CharacterDef cand in Characters)
+		{
+			if (cand == null) continue;
+			if (playerChar != null && string.Equals(cand.Key, playerChar.Key, StringComparison.OrdinalIgnoreCase)) continue;
+			if (cand.StartingWeaponId != 0 && (cand.StartingWeaponId == weapon.WeaponId || cand.StartingWeaponId == weapon.EvolvesFromId))
+			{
+				return cand;
 			}
 		}
 
@@ -452,6 +541,7 @@ internal static class ModContentCatalog
 					c.WalkFiles.Add($"{animPrefix}{i:D2}.png");
 				}
 
+				c.AlwaysHidden = lv0["alwaysHidden"]?.Value<bool>() ?? false;
 				JArray kwArr = (meta?["keywords"] as JArray) ?? (lv0["keywords"] as JArray) ?? (lv0["tags"] as JArray);
 				if (kwArr != null)
 				{
@@ -461,6 +551,18 @@ internal static class ModContentCatalog
 						if (!string.IsNullOrEmpty(kw))
 						{
 							c.Keywords.Add(kw);
+						}
+					}
+				}
+				JArray fkwArr = (meta?["factionKeywords"] as JArray) ?? (lv0["factionKeywords"] as JArray) ?? (lv0["factions"] as JArray);
+				if (fkwArr != null)
+				{
+					foreach (JToken ftok in fkwArr)
+					{
+						string fkw = ftok?.ToString()?.Trim();
+						if (!string.IsNullOrEmpty(fkw))
+						{
+							c.FactionKeywords.Add(fkw);
 						}
 					}
 				}

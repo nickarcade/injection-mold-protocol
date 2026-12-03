@@ -12,7 +12,7 @@ internal static class ModConstants
 
 	public const string PackDlcTitle = "Injection Mold Protocol";
 
-	public const string PackDlcLocKey = "lang/injection_mold_protocol";
+	public const string PackDlcLocKey = "Injection Mold Protocol";
 
 	public const ulong WorkshopSeedId = 6289334261649395542uL;
 

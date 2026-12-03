@@ -62,6 +62,8 @@ internal sealed class CharacterDef
 
 	// Clean-room Squad System keywords (extracted locally from donor character JSON)
 	public List<string> Keywords { get; set; } = new List<string>();
+	public List<string> FactionKeywords { get; set; } = new List<string>();
+	public bool AlwaysHidden { get; set; }
 }
 
 internal sealed class WeaponsConfig
@@ -124,6 +126,7 @@ internal sealed class WeaponDef
 
 	// Clean-room Squad System keywords & optional explicit follower override
 	public List<string> Keywords { get; set; } = new List<string>();
+	public List<string> FactionKeywords { get; set; } = new List<string>();
 	public string SquadFollowerCharKey { get; set; } = string.Empty;
 
 	// Optional data-driven VFX, zone, shader-rig, and aura overrides (populated by local extractor)

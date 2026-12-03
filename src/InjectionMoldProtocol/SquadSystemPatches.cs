@@ -42,7 +42,20 @@ internal static class SquadSystemPatches
 			if (ModRuntimeState.SpawnedFollowerPointers.Contains(ownerPtr)) return;
 
 			ModContentCatalog.TryGetCharacter(owner._characterType, out CharacterDef ownerDef);
-			CharacterDef followerDef = ModContentCatalog.FindSquadFollowerForWeapon(def, ownerDef);
+			List<CharacterDef> activeFollowers = null;
+			if (ModRuntimeState.ActiveSquadByOwner.TryGetValue(ownerPtr, out Dictionary<string, CharacterController> existingSquad) && existingSquad.Count > 0)
+			{
+				activeFollowers = new List<CharacterDef>();
+				foreach (CharacterController af in existingSquad.Values)
+				{
+					if ((Object)(object)af != (Object)null && !af.IsDead &&
+						ModContentCatalog.TryGetCharacter(af._characterType, out CharacterDef afDef))
+					{
+						activeFollowers.Add(afDef);
+					}
+				}
+			}
+			CharacterDef followerDef = ModContentCatalog.FindSquadFollowerForWeapon(def, ownerDef, activeFollowers);
 			if (followerDef == null) return;
 
 			CharacterController follower = GetOrSpawnSquadFollower(weapon, owner, ownerPtr, followerDef);
@@ -50,7 +63,7 @@ internal static class SquadSystemPatches
 
 			IntPtr wPtr = ((Il2CppObjectBase)weapon).Pointer;
 			ModRuntimeState.WeaponFollowerMap[wPtr] = follower;
-			MelonLogger.Msg($"[IMP] Squad: assigned weapon '{def.Name}' to follower '{followerDef.CharName}'.");
+			MelonLogger.Msg($"[IMP] Squad: assigned weapon '{def.Name}' to follower '{followerDef.CharName}' ({followerDef.SourceId}).");
 		}
 		catch (Exception ex)
 		{
@@ -72,7 +85,7 @@ internal static class SquadSystemPatches
 			ModRuntimeState.ActiveSquadByOwner[ownerPtr] = squad;
 		}
 
-		if (squad.TryGetValue(followerDef.Key, out CharacterController existing) && (Object)(object)existing != (Object)null)
+		if (squad.TryGetValue(followerDef.Key, out CharacterController existing) && (Object)(object)existing != (Object)null && !existing.IsDead)
 		{
 			return existing;
 		}
@@ -82,7 +95,7 @@ internal static class SquadSystemPatches
 			// At squad cap: reuse an existing active follower if one is available so attacks still originate from the squad.
 			foreach (CharacterController active in squad.Values)
 			{
-				if ((Object)(object)active != (Object)null) return active;
+				if ((Object)(object)active != (Object)null && !active.IsDead) return active;
 			}
 			return null;
 		}
@@ -90,20 +103,45 @@ internal static class SquadSystemPatches
 		GameManager gm = ((Object)(object)sourceWeapon != (Object)null ? sourceWeapon._gameMan : null) ?? owner._gameManager;
 		if ((Object)(object)gm == (Object)null) return null;
 
+		CharacterController followTarget = owner;
+		foreach (CharacterController existingF in squad.Values)
+		{
+			if ((Object)(object)existingF != (Object)null && !existingF.IsDead)
+			{
+				followTarget = existingF;
+			}
+		}
+
 		// Spawn a native Vampire Survivors Conga follower (no pickup collection / independent movement).
 		CharacterController follower = gm.AddFollower(
 			(CharacterType)followerDef.FallbackCharId,
-			owner,
+			followTarget,
 			AIType.Conga,
 			false,
 			0,
 			false);
 
-		if ((Object)(object)follower == (Object)null) return null;
+		if ((Object)(object)follower == (Object)null)
+		{
+			MelonLogger.Warning($"[IMP] Squad: gm.AddFollower returned null for '{followerDef.CharName}' ({followerDef.SourceId}, charId={followerDef.FallbackCharId}).");
+			return null;
+		}
+
+		try
+		{
+			follower.IsFollower = true;
+			follower.PickupMode = PickupMode.IgnoreAll;
+			follower.PermanentInvulnerability = true;
+			CharacterAndPassivePatches.ConfigureCharacterVisuals(follower, followerDef);
+		}
+		catch (Exception ex)
+		{
+			MelonLogger.Warning($"[IMP] Squad: follower setup warning ({followerDef.SourceId}): {ex.Message}");
+		}
 
 		ModRuntimeState.SpawnedFollowerPointers.Add(((Il2CppObjectBase)follower).Pointer);
 		squad[followerDef.Key] = follower;
-		MelonLogger.Msg($"[IMP] Squad: recruited invincible follower '{followerDef.CharName}' (active squad: {ModRuntimeState.GetSquadCount(ownerPtr)}).");
+		MelonLogger.Msg($"[IMP] Squad: recruited invincible follower '{followerDef.CharName}' ({followerDef.SourceId}, charId={followerDef.FallbackCharId}, active squad: {ModRuntimeState.GetSquadCount(ownerPtr)}).");
 		return follower;
 	}
 

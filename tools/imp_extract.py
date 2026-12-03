@@ -232,11 +232,11 @@ def stage_decompiled_shaders(assets_dir: Path, shader_project_dir: Path) -> dict
     return counts
 
 
-def extract_keywords(entry: dict[str, Any]) -> list[str]:
-    """Extract normalized keyword/faction/tag tokens from a local donor JSON entry."""
+def _extract_token_fields(entry: dict[str, Any], fields: tuple[str, ...]) -> list[str]:
+    """Extract normalized unique string tokens from a local donor JSON entry."""
     found: list[str] = []
     seen: set[str] = set()
-    for field in ("keywords", "tags", "factions", "faction", "characterKeywords", "requiredKeywords", "weaponKeywords"):
+    for field in fields:
         val = entry.get(field)
         if not val:
             continue
@@ -251,6 +251,19 @@ def extract_keywords(entry: dict[str, Any]) -> list[str]:
                 seen.add(tok.lower())
                 found.append(tok)
     return found
+
+
+def extract_keywords(entry: dict[str, Any]) -> list[str]:
+    """Extract normalized keyword/tag tokens from a local donor JSON entry."""
+    return _extract_token_fields(
+        entry,
+        ("keywords", "tags", "characterKeywords", "requiredKeywords", "weaponKeywords"),
+    )
+
+
+def extract_faction_keywords(entry: dict[str, Any]) -> list[str]:
+    """Extract normalized faction tokens from a local donor JSON entry."""
+    return _extract_token_fields(entry, ("factionKeywords", "factions", "faction"))
 
 
 
@@ -462,9 +475,12 @@ def extract_all(assets_dir: Path, out_pack_dir: Path, shader_project_dir: Path |
             lv0["secret"] = False
             lv0["isBought"] = True
             char_keywords = extract_keywords(lv0)
+            char_factions = extract_faction_keywords(lv0)
             imp_meta: dict[str, Any] = {"sourceId": cid, "key": cid}
             if char_keywords:
                 imp_meta["keywords"] = char_keywords
+            if char_factions:
+                imp_meta["factionKeywords"] = char_factions
             lv0["_impMeta"] = imp_meta
 
             pkg_dir.mkdir(parents=True, exist_ok=True)
@@ -554,6 +570,7 @@ def extract_all(assets_dir: Path, out_pack_dir: Path, shader_project_dir: Path |
                 "Archetype": "Projectile",
                 "IsEvolution": bool(lv0.get("isEvolution", False)),
                 "Keywords": extract_keywords(lv0),
+                "FactionKeywords": extract_faction_keywords(lv0),
                 "Vfx": vfx_map,
                 "Materials": mat_map,
             })

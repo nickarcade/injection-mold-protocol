@@ -601,6 +601,7 @@ internal static class ModRegistryAndLocalization
 			ModContentCatalog.EnsureLoaded();
 			var dictionary = new System.Collections.Generic.Dictionary<string, string>(StringComparer.Ordinal);
 			dictionary[ModConstants.PackDlcLocKey] = ModConstants.PackDlcTitle;
+			dictionary["lang/injection_mold_protocol"] = ModConstants.PackDlcTitle;
 
 			foreach (CharacterDef c in ModContentCatalog.Characters)
 			{
