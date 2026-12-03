@@ -151,6 +151,11 @@ internal static class SquadSystemPatches
 			__result = false;
 			return false;
 		}
+		if ((Object)(object)__instance != (Object)null && WeaponEngine.ImpWeaponEngine.TryAbsorbOwnerDamage(__instance))
+		{
+			__result = false;
+			return false;
+		}
 		return true;
 	}
 }

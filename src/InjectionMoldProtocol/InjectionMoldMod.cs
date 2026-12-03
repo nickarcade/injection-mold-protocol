@@ -24,6 +24,7 @@ public class InjectionMoldMod : MelonMod
 		string platform = OperatingSystem.IsAndroid() ? "Android (LemonGX)" : (OperatingSystem.IsWindows() ? "PC/Windows (MelonLoader)" : "PC/Unix (MelonLoader)");
 		log.Msg($"Initializing {ModConstants.PackDlcTitle} v3.2.0 ({platform} / Unity 6)...");
 		ModContentCatalog.EnsureLoaded();
+		WeaponEngine.ImpWeaponEngine.Initialize();
 
 		var h = ((MelonBase)this).HarmonyInstance;
 
@@ -136,6 +137,11 @@ public class InjectionMoldMod : MelonMod
 			AccessTools.Method(typeof(PackDlcPatches), nameof(PackDlcPatches.MegaSealPanel_Start_Postfix)));
 
 		log.Msg($"All {ModConstants.PackDlcTitle} v3.2.0 explicit Harmony patches applied cleanly.");
+	}
+
+	public override void OnUpdate()
+	{
+		WeaponEngine.Handlers.ImpWeaponSelectorUI.TickUnscaled();
 	}
 
 	private static void ApplyExplicitPatch(HarmonyLib.Harmony h, MelonLogger.Instance log, string label, MethodInfo target, MethodInfo pre, MethodInfo post)

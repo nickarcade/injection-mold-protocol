@@ -47,6 +47,17 @@ To categorize imported content cleanly alongside official Vampire Survivors DLCs
   - The weapon remains owned by the player's `CharacterWeaponsManager` (preserving HUD slots, level-up pools, and chest evolutions), while `WeaponFollowerMap` routes projectile spawn origins, `Weapon.Fire` custom effects, `GarlicWeapon` aura rigs, and nozzle/shield rigs to the assigned follower's world position.
   - Champions configured with `PowerPerFollower` / `SquadScaling` scale `PPower()` by active squad size (`ModRuntimeState.GetSquadCount`), and weapons with `SpawnFollowerLevels` recruit additional Conga followers on level-up.
 
+## 4b. Generic Data-Driven Weapon Engine (`src/InjectionMoldProtocol/WeaponEngine/`)
+
+Custom weapons whose `Behavior` or `Archetype` resolves to an `ImpBehaviorKind` bypass vanilla template firing cleanly via `Weapon.Fire(bool)` Prefix interception and execute inside a self-contained, zero-GC C# combat engine:
+
+- **`ImpWeaponEngine.cs`**: Central behavior dispatcher (`IImpWeaponHandler`), damage/crit/status pipeline (`DealWeaponDamage` preserving native DPS attribution by `WeaponType`), `SquadSystemPatches` follower origin routing, shield damage absorption (`TryAbsorbOwnerDamage`), and clean `ResetScene()` lifecycle hooks.
+- **`ImpSpatialGrid.cs`**: 50 ms refreshed 2D spatial hash grid (`QueryCircle`, `QueryCone`, `QueryCapsule`, `FindClosest`, `FindStrongest`, `FindRandomInCircle`, `FindDensestCluster`, `SumEnemyHpInRadius`) writing into caller-owned reusable buffers.
+- **`ImpObjectPools.cs`**: Pooled `ImpProjectileActor`, `ImpLineActor`, and `ImpZoneActor` primitives with frame animation, trails, ground shadows, blend-mode switching, and per-instance shader material caching.
+- **`ImpStatusEngine.cs`**: 12-type enemy status & player buff engine (`Burning` with `onDeath` callbacks, `Bleeding`, `Poisoned`, `Oiled` fire amplification, `Vulnerable`, `PanicScatter`, `Slowed`, `Disarmed`, `Stunned`, `Stasis`, `Blessed`, `Hastened`) reading VFX sprite keys from `status_effects.json`.
+- **`Handlers/ImpArchetypeHandlers.cs`**: Generic implementations for 19 combat `ImpBehaviorKind` primitives driven purely by `weapons.json` and `imp_weapon_params.json` (extracted locally from Unity `.prefab` YAML by `tools/imp_extract.py`).
+- **`Handlers/ImpWeaponSelectorUI.cs`**: Interactive Unity uGUI modal draft overlay (`ScreenSpaceOverlay`, `sortingOrder=500`, `Il2CppTMPro` + fallback `Text`, touch/mouse/keyboard/gamepad) pausing `Time.timeScale` during selection and swapping selector items for drafted weapons.
+
 ## 5. Cross-Platform Audio & Shader Engine (`SoundPatches.cs`, `ModAssets.cs`)
 
 ### Shaders

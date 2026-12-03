@@ -129,6 +129,7 @@ internal sealed class WeaponDef
 	// Optional data-driven VFX, zone, shader-rig, and aura overrides (populated by local extractor)
 	public string ZoneVariant { get; set; } = string.Empty;
 	public string SpecialBehavior { get; set; } = string.Empty;
+	public string Behavior { get; set; } = string.Empty;
 	public Dictionary<string, string> Vfx { get; set; } = new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase);
 	public Dictionary<string, string> Materials { get; set; } = new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase);
 

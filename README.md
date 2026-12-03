@@ -38,6 +38,7 @@ One compiled assembly (`InjectionMoldProtocol.dll`) runs across **all PC storefr
 
 - **Native DLC Pack Categorization**: Registers a synthetic `DlcData` entry (`Injection Mold Protocol`) and custom `ContentGroupType` so imported characters and weapons filter cleanly alongside official DLCs in Character Select, Collection (`Sort by Version`), and `MegaSealPanel` (`Banish DLC`).
 - **Customello Character Package Loader**: Automatically discovers and registers `CustomCharacters/<CharacterId>/` folders (`character.json`, `localization.json`, `charsel.png`, `sprites/*.png`) through Vampire Survivors' `RuntimeCharacters.Workshop` pipeline.
+- **Data-Driven Native Weapon Engine (`WeaponEngine/`)**: Clean-room C# combat runtime (`ImpWeaponEngine`, 50 ms `ImpSpatialGrid`, zero-GC `ImpObjectPools`, 12-type `ImpStatusEngine`, generic `ImpArchetypeHandlers`, and interactive touch/controller `ImpWeaponSelectorUI` draft modal) driven purely by `WeaponDef.Behavior` in `weapons.json` and generic Unity `.prefab` YAML fields in `imp_weapon_params.json`.
 - **12 Data-Driven Weapon Archetypes & 18 Status Effects**: Clean-room implementations of `ExplosiveBolt`, `FlameStream`, `MeleeSweep`, `LaserBeam`, `ThermalBeam`, `SpreadShot`, `ChainLightning`, `OrbitWeapon`, `Boomerang`, `GroundZone`, `DropStrike`, `AreaPulse`, and `AuraField`, plus 18 status effects (DoTs, debuffs, crowd control, and self-buffs) driven by your locally generated `weapons.json` and `status_effects.json`.
 - **Keyword Squad System**: Data-driven follower recruitment (`Keywords` extracted locally from your own donor JSONs). Equipping a weapon whose keywords do not match your active champion automatically spawns a compatible, invincible Conga-formation NPC follower (unable to steal pickups) who fires projectiles, auras, ground zones, and weapon rigs from their own position while keeping the weapon in your inventory for HUD, level-ups, and chest evolutions. Includes `PowerPerFollower` / `SquadScaling` champion passives and weapon-level reinforcement followers.
 - **Cross-Platform Shaders & Audio**:
@@ -107,7 +108,7 @@ python3 tools/imp_extract.py \
 
 This locally extracts:
 - `CustomCharacters/<CharacterId>/` (sprites, portrait `charsel.png`, `character.json`, and `localization.json` containing the character names and descriptions from your own game files)
-- `weapons.json` (weapon stats, names, descriptions, and auto-discovered VFX/material bindings)
+- `weapons.json` & `imp_weapon_params.json` (weapon stats, `Behavior` routing, Unity `.prefab` YAML serialized fields, and auto-discovered VFX/material bindings)
 - `icons/`, `vfx/`, and `audio/`
 - Decompiled `.shader`, `.shadergraph`, and `.mat` files staged into `tools/shader_bundle/Assets/imp_bundle/`
 

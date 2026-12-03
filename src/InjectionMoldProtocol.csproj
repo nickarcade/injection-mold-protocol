@@ -64,6 +64,7 @@
     <Reference Include="$(InteropDir)/UnityEngine.AndroidJNIModule.dll" Private="False" Condition="Exists('$(InteropDir)/UnityEngine.AndroidJNIModule.dll')" />
     <Reference Include="$(InteropDir)/UnityEngine.ImageConversionModule.dll" Private="False" />
     <Reference Include="$(InteropDir)/UnityEngine.UI.dll" Private="False" />
+    <Reference Include="$(InteropDir)/UnityEngine.InputLegacyModule.dll" Private="False" Condition="Exists('$(InteropDir)/UnityEngine.InputLegacyModule.dll')" />
     <Reference Include="$(InteropDir)/UnityEngine.UIModule.dll" Private="False" />
     <Reference Include="$(InteropDir)/UnityEngine.TextRenderingModule.dll" Private="False" />
     <Reference Include="$(InteropDir)/Unity.TextMeshPro.dll" Private="False" />

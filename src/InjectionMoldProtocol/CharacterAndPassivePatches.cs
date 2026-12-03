@@ -26,6 +26,7 @@ internal static class CharacterAndPassivePatches
 	internal static void GameManager_InitializeGame_Prefix()
 	{
 		ModRuntimeState.ClearSceneRefs();
+		WeaponEngine.ImpWeaponEngine.ResetScene();
 	}
 
 	[HarmonyPatch(typeof(CharacterFactory), "GetCharacterPrefab")]

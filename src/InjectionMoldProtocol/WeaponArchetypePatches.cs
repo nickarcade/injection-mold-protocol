@@ -311,6 +311,8 @@ internal static class WeaponArchetypePatches
 	internal static void Weapon_InitWeapon_Postfix(Weapon __instance)
 	{
 		if ((Object)(object)__instance == (Object)null) return;
+		WeaponEngine.ImpWeaponEngine.OnWeaponInit(__instance);
+		if (WeaponEngine.ImpWeaponEngine.IsHandledWeapon((int)((Equipment)__instance)._equipmentType)) return;
 		WeaponType wt = ((Equipment)__instance)._equipmentType;
 		if (!ModContentCatalog.TryGetWeapon(wt, out WeaponDef def)) return;
 
@@ -409,6 +411,7 @@ internal static class WeaponArchetypePatches
 	internal static void CharacterWeaponsManager_OnUpdate_Postfix(CharacterWeaponsManager __instance)
 	{
 		if ((Object)(object)__instance == (Object)null) return;
+		WeaponEngine.ImpWeaponEngine.Tick(Time.deltaTime);
 		try
 		{
 			float dt = Math.Min(0.1f, Math.Max(0.001f, Time.deltaTime));
@@ -441,6 +444,7 @@ internal static class WeaponArchetypePatches
 		if ((Object)(object)w == (Object)null) return;
 		CharacterController owner = eq.Owner;
 		if ((Object)(object)owner == (Object)null || owner.IsDead) return;
+		if (WeaponEngine.ImpWeaponEngine.IsHandledWeapon((int)eq._equipmentType)) return;
 		if (!ModContentCatalog.TryGetWeapon(eq._equipmentType, out WeaponDef def)) return;
 
 		IntPtr wPtr = ((Il2CppObjectBase)w).Pointer;
@@ -709,6 +713,7 @@ internal static class WeaponArchetypePatches
 	internal static bool Weapon_Fire_Bool_Prefix(Weapon __instance)
 	{
 		if ((Object)(object)__instance == (Object)null) return true;
+		if (WeaponEngine.ImpWeaponEngine.TryHandleFirePrefix(__instance)) return false;
 		WeaponType wt = ((Equipment)__instance)._equipmentType;
 		if (!ModContentCatalog.TryGetWeapon(wt, out WeaponDef def)) return true;
 
@@ -1101,9 +1106,22 @@ internal static class WeaponArchetypePatches
 	private static void GarlicWeapon_InitWeapon_Postfix(GarlicWeapon __instance)
 	{
 		if ((Object)(object)__instance == (Object)null) return;
+		if (WeaponEngine.ImpWeaponEngine.IsHandledAura((int)((Equipment)__instance)._equipmentType))
+		{
+			if ((Object)(object)__instance._Renderer != (Object)null) ((Renderer)__instance._Renderer).enabled = false;
+			return;
+		}
 		WeaponType wt = ((Equipment)__instance)._equipmentType;
 		if (!ModContentCatalog.TryGetWeapon(wt, out WeaponDef def)) return;
 		EnsureAuraVisualRig(__instance, def);
+	}
+
+	[HarmonyPatch(typeof(GarlicWeapon), "InternalUpdate")]
+	[HarmonyPrefix]
+	private static bool GarlicWeapon_InternalUpdate_Prefix(GarlicWeapon __instance)
+	{
+		if ((Object)(object)__instance != (Object)null && WeaponEngine.ImpWeaponEngine.IsHandledAura((int)((Equipment)__instance)._equipmentType)) return false;
+		return true;
 	}
 
 	[HarmonyPatch(typeof(GarlicWeapon), "InternalUpdate")]
@@ -1315,6 +1333,7 @@ internal static class WeaponArchetypePatches
 	private static void CharacterController_GetDamaged_Postfix(CharacterController __instance, [HarmonyArgument(0)] float damageAmount, bool __result)
 	{
 		if (!__result || damageAmount <= 0f || (Object)(object)__instance == (Object)null || __instance.IsDead) return;
+		WeaponEngine.ImpWeaponEngine.OnOwnerDamaged(__instance, damageAmount);
 		try
 		{
 			CharacterWeaponsManager wm = __instance.WeaponsManager;

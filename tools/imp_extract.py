@@ -253,6 +253,121 @@ def extract_keywords(entry: dict[str, Any]) -> list[str]:
     return found
 
 
+
+MONOBEHAVIOUR_SKIP_KEYS = {
+    "m_ObjectHideFlags", "m_CorrespondingSourceObject", "m_PrefabInstance",
+    "m_PrefabAsset", "m_GameObject", "m_Enabled", "m_EditorHideFlags",
+    "m_Script", "m_Name", "m_EditorClassIdentifier",
+}
+SCALAR_FIELD_RE = re.compile(r"^  ([A-Za-z_][A-Za-z0-9_]*):\s*([^\n{][^\n]*)$", re.M)
+VEC2_FIELD_RE = re.compile(
+    r"^  ([A-Za-z_][A-Za-z0-9_]*):\s*\{x:\s*([0-9eE.+\-]+),\s*y:\s*([0-9eE.+\-]+)(?:,\s*z:\s*([0-9eE.+\-]+))?\}",
+    re.M,
+)
+
+
+def _parse_yaml_scalar(raw: str) -> Any:
+    s = raw.strip()
+    if s in ("true", "True"):
+        return True
+    if s in ("false", "False"):
+        return False
+    try:
+        if "." in s or "e" in s.lower():
+            return float(s)
+        return int(s)
+    except ValueError:
+        return s.strip("\"'")
+
+
+def extract_prefab_weapon_params(
+    assets_dir: Path,
+    weapon_entries: list[dict[str, Any]],
+    out_vfx: Path,
+) -> dict[str, Any]:
+    """
+    Generic Unity .prefab YAML parameter extractor.
+    Matches donor weapon/projectile .prefab files to extracted weapon entries by normalized token,
+    extracts MonoBehaviour serialized scalar/vector fields, and indexes discovered VFX sprite families.
+    """
+    prefabs: list[tuple[str, Path]] = []
+    for pf in assets_dir.rglob("*.prefab"):
+        if pf.is_symlink():
+            continue
+        tok = re.sub(r"[^a-z0-9]", "", pf.stem.lower())
+        if tok:
+            prefabs.append((tok, pf))
+
+    # Index multi-frame VFX families from extracted PNGs (e.g., VFX_Foo_1.png .. VFX_Foo_N.png)
+    vfx_families_all: dict[str, int] = {}
+    for img in out_vfx.glob("*.png"):
+        stem = img.stem
+        m = re.match(r"^(.+)_(\d+)$", stem)
+        base = m.group(1) if m else stem
+        vfx_families_all[base] = vfx_families_all.get(base, 0) + 1
+
+    weapons_out: dict[str, Any] = {}
+    for w in weapon_entries:
+        wid = int(w.get("WeaponId", 0))
+        if wid == 0:
+            continue
+        name_tok = re.sub(r"[^a-z0-9]", "", str(w.get("Name") or w.get("Key") or "").lower())
+        fields: dict[str, Any] = {}
+
+        if len(name_tok) >= 4:
+            for ptok, pf in prefabs:
+                if name_tok in ptok:
+                    try:
+                        yaml_txt = pf.read_text(encoding="utf-8", errors="ignore")
+                    except OSError:
+                        continue
+                    for block in yaml_txt.split("--- !u!114 ")[1:]:
+                        for m in VEC2_FIELD_RE.finditer(block):
+                            k = m.group(1)
+                            if k in MONOBEHAVIOUR_SKIP_KEYS:
+                                continue
+                            vec = [float(m.group(2)), float(m.group(3))]
+                            if m.group(4) is not None:
+                                vec.append(float(m.group(4)))
+                            fields.setdefault(k, vec)
+                        for m in SCALAR_FIELD_RE.finditer(block):
+                            k, v = m.group(1), m.group(2).strip()
+                            if k in MONOBEHAVIOUR_SKIP_KEYS or not v or v.startswith("{"):
+                                continue
+                            val = _parse_yaml_scalar(v)
+                            if isinstance(val, (int, float, bool)):
+                                fields.setdefault(k, val)
+
+        matched_fams: dict[str, dict[str, Any]] = {}
+        if len(name_tok) >= 4:
+            for fam, cnt in vfx_families_all.items():
+                if name_tok in re.sub(r"[^a-z0-9]", "", fam.lower()):
+                    matched_fams[fam] = {
+                        "prefix": fam,
+                        "frameCount": cnt,
+                        "fps": 24.0 if cnt >= 10 else 18.0,
+                        "blendMode": 0,
+                    }
+
+        weapons_out[str(wid)] = {
+            "weaponId": wid,
+            "sourceId": str(w.get("SourceId") or ""),
+            "name": str(w.get("Name") or ""),
+            "archetype": str(w.get("Archetype") or "Projectile"),
+            "behavior": str(w.get("Behavior") or ""),
+            "hitVfx": int(w.get("HitVfxType", 1)),
+            "statusEffectKind": str(w.get("StatusEffectKind") or ""),
+            "projectileSprite": str(w.get("ProjectileSprite") or ""),
+            "explosionSprite": str(w.get("ExplosionSprite") or ""),
+            "audioClip": str(w.get("AudioClip") or ""),
+            "explosionAudioClip": str(w.get("ExplosionAudioClip") or ""),
+            "serializedFields": fields,
+            "vfxFamilies": matched_fams,
+        }
+
+    return {"weapons": weapons_out, "hitVfx": {}}
+
+
 def extract_all(assets_dir: Path, out_pack_dir: Path, shader_project_dir: Path | None) -> None:
     """Extract characters (Customello), weapons, icons, VFX, audio, and shaders from local AssetRipper export."""
     out_chars = out_pack_dir / "CustomCharacters"
@@ -447,6 +562,11 @@ def extract_all(assets_dir: Path, out_pack_dir: Path, shader_project_dir: Path |
     if weapon_entries:
         (out_pack_dir / "weapons.json").write_text(
             json.dumps({"Weapons": weapon_entries}, indent=2, ensure_ascii=False),
+            encoding="utf-8",
+        )
+        imp_params = extract_prefab_weapon_params(assets_dir, weapon_entries, out_vfx)
+        (out_pack_dir / "imp_weapon_params.json").write_text(
+            json.dumps(imp_params, indent=2, ensure_ascii=False),
             encoding="utf-8",
         )
 
