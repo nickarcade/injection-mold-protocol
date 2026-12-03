@@ -46,6 +46,15 @@ internal sealed class ImpProjectileActor
 		}
 	}
 
+	public void SetWorldDiameter(float worldDiameter, float minScale = 0.12f, float maxScale = 4.5f)
+	{
+		if ((Object)(object)Transform == (Object)null) return;
+		float s = (Frames != null && Frames.Count > 0)
+			? ModAssets.GetNormalizedSpriteScale(Frames, worldDiameter, minScale, maxScale)
+			: ModAssets.GetNormalizedSpriteScale((Object)(object)SpriteRenderer != (Object)null ? SpriteRenderer.sprite : null, worldDiameter, minScale, maxScale);
+		Transform.localScale = new Vector3(s, s, 1f);
+	}
+
 	public void SetSortingOrder(int order)
 	{
 		if ((Object)(object)SpriteRenderer != (Object)null) ((Renderer)SpriteRenderer).sortingOrder = order;
@@ -176,7 +185,7 @@ internal sealed class ImpZoneActor
 		FrameIndex = 0;
 		Loop = true;
 
-		if ((Object)(object)Transform != (Object)null) Transform.localScale = new Vector3(worldScale, worldScale, 1f);
+		SetWorldDiameter(worldScale);
 		if ((Object)(object)TopRenderer != (Object)null)
 		{
 			TopRenderer.sprite = (topFrames != null && topFrames.Count > 0) ? topFrames[0] : null;
@@ -199,6 +208,20 @@ internal sealed class ImpZoneActor
 				DecalObj.SetActive(false);
 			}
 		}
+	}
+
+	public void SetWorldDiameter(float worldDiameter, float minScale = 0.12f, float maxScale = 4.5f)
+	{
+		if ((Object)(object)Transform == (Object)null) return;
+		Sprite refSp = (Object)(object)TopRenderer != (Object)null ? TopRenderer.sprite : null;
+		float rootScale = (Frames != null && Frames.Count > 0)
+			? ModAssets.GetNormalizedSpriteScale(Frames, worldDiameter, minScale, maxScale)
+			: ((Object)(object)refSp != (Object)null
+				? ModAssets.GetNormalizedSpriteScale(refSp, worldDiameter, minScale, maxScale)
+				: ((Object)(object)DecalRenderer != (Object)null && (Object)(object)DecalRenderer.sprite != (Object)null
+					? ModAssets.GetNormalizedSpriteScale(DecalRenderer.sprite, worldDiameter, minScale, maxScale)
+					: Math.Clamp(worldDiameter, minScale, maxScale)));
+		Transform.localScale = new Vector3(rootScale, rootScale, 1f);
 	}
 
 	public Material GetOrCreateInstanceMaterial(string materialOrShaderName, bool additive = false)
@@ -452,8 +475,9 @@ internal static class ImpObjectPools
 		List<Sprite> frames = ModAssets.GetAnimationFrames(def.SpritePrefix);
 		if (frames == null || frames.Count == 0) return;
 
-		ImpProjectileActor fx = RentProjectile(pos, 0f, def.Scale > 0.1f ? def.Scale : 0.75f, 20, def.BlendMode);
+		ImpProjectileActor fx = RentProjectile(pos, 0f, 1f, 20, def.BlendMode);
 		fx.ConfigureAnimation(frames, 22f, loop: false, hideOnComplete: true);
+		fx.SetWorldDiameter(def.Scale > 0.1f ? def.Scale * 0.55f : 0.42f);
 		ImpWeaponEngine.SchedulePoolReturn(fx, Math.Max(0.12f, frames.Count / 22f));
 	}
 

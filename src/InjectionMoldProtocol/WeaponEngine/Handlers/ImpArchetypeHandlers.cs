@@ -224,10 +224,10 @@ internal static class ImpArchetypeHandlers
 			string circleKey = !string.IsNullOrEmpty(def.AuraCircleSprite) ? def.AuraCircleSprite : def.GetVfx("aura_circle");
 			string shieldKey = def.GetVfx("player_shield");
 
-			if (!string.IsNullOrEmpty(baseKey)) rig.BaseLayer = CreateLayeredActor(origin, baseKey, 1.55f * area, -2, 1, new Color(1f, 1f, 1f, 0.50f));
-			if (!string.IsNullOrEmpty(circleKey)) rig.CircleLayer = CreateLayeredActor(origin, circleKey, 1.40f * area, -3, 1, new Color(1f, 1f, 1f, 0.42f));
-			if (!string.IsNullOrEmpty(pulseKey)) rig.PulseLayer = CreateLayeredActor(origin, pulseKey, 0.35f * area, 1, 1, new Color(1f, 1f, 1f, 0.40f));
-			if (!string.IsNullOrEmpty(shieldKey)) rig.ShieldLayer = CreateLayeredActor(origin, shieldKey, 1.10f * area, 16, 1, new Color(1f, 1f, 1f, 0.78f));
+			if (!string.IsNullOrEmpty(baseKey)) rig.BaseLayer = CreateLayeredActor(origin, baseKey, 1.28f * area, -2, 1, new Color(1f, 1f, 1f, 0.50f));
+			if (!string.IsNullOrEmpty(circleKey)) rig.CircleLayer = CreateLayeredActor(origin, circleKey, 1.18f * area, -3, 1, new Color(1f, 1f, 1f, 0.42f));
+			if (!string.IsNullOrEmpty(pulseKey)) rig.PulseLayer = CreateLayeredActor(origin, pulseKey, 0.32f * area, 1, 1, new Color(1f, 1f, 1f, 0.40f));
+			if (!string.IsNullOrEmpty(shieldKey)) rig.ShieldLayer = CreateLayeredActor(origin, shieldKey, 0.72f * area, 16, 1, new Color(1f, 1f, 1f, 0.78f));
 
 			_auras[wPtr] = rig;
 			return rig;
@@ -346,7 +346,7 @@ internal static class ImpArchetypeHandlers
 					Pos = origin + dir * 0.35f,
 					Vel = dir * projSpeed,
 					BaseSpeed = projSpeed,
-					Radius = 0.38f * area,
+					Radius = 0.18f * area,
 					Area = area,
 					Damage = baseDmg,
 					Knockback = behavior == ImpBehaviorKind.ShotgunCone ? 1.8f : 0.45f,
@@ -356,7 +356,7 @@ internal static class ImpArchetypeHandlers
 					RemainingBounces = def.SpecialBehavior != null && def.SpecialBehavior.IndexOf("ricochet", StringComparison.OrdinalIgnoreCase) >= 0 ? 3 : 0,
 					Duration = behavior == ImpBehaviorKind.ShotgunCone ? 0.65f : 1.65f,
 					ExplodeOnHit = behavior == ImpBehaviorKind.ExplosiveBolt || def.ExplosionRadius > 0f,
-					ExplosionRadius = Math.Max(1.05f, def.ExplosionRadius > 0f ? def.ExplosionRadius : 1.25f) * area,
+					ExplosionRadius = Math.Max(0.20f, def.ExplosionRadius > 0f ? def.ExplosionRadius * 0.44f : 0.25f) * area,
 					ExplosionSprite = def.ExplosionSprite,
 					ExplosionAudio = def.ExplosionAudioClip,
 					Status = status,
@@ -387,7 +387,7 @@ internal static class ImpArchetypeHandlers
 					Actor = actor,
 					Pos = origin + dir * 0.3f,
 					Vel = dir * (6.2f * speed),
-					Radius = 0.65f * area,
+					Radius = 0.28f * area,
 					Area = area,
 					Damage = baseDmg * 0.75f,
 					SecondaryDamage = secDmg,
@@ -405,7 +405,7 @@ internal static class ImpArchetypeHandlers
 
 		private void FireBeam(Weapon w, CharacterController owner, Vector2 origin, Vector2 facing, WeaponDef def, ImpWeaponParams p, float area, float baseDmg, bool isFire, ImpStatusType status, float statusDur)
 		{
-			float range = 6.5f * Math.Max(0.8f, area);
+			float range = 3.4f * Math.Max(0.8f, area);
 			EnemyController target = ImpSpatialGrid.FindStrongest(origin, range * 1.4f) ?? ImpSpatialGrid.FindClosest(origin, range * 1.4f);
 			Vector2 dir = facing;
 			if ((Object)(object)target != (Object)null)
@@ -431,7 +431,7 @@ internal static class ImpArchetypeHandlers
 				LockedTarget = target,
 				AngleDeg = ang,
 				Range = range,
-				Width = 0.58f * area,
+				Width = 0.26f * area,
 				Area = area,
 				Damage = baseDmg * 0.6f,
 				Duration = 1.6f,
@@ -477,7 +477,7 @@ internal static class ImpArchetypeHandlers
 
 			bool finisher = behavior == ImpBehaviorKind.MeleeSweep && combo == 0;
 			float ang = Mathf.Atan2(facing.y, facing.x) * 57.29578f;
-			float range = (finisher ? 2.85f : 2.35f) * area;
+			float range = (finisher ? 1.32f : 1.08f) * area;
 			Vector2 fxPos = finisher ? origin : origin + facing * (0.95f * area);
 
 			string vfxKey = finisher && !string.IsNullOrEmpty(def.ExplosionSprite) ? def.ExplosionSprite : def.ProjectileSprite;
@@ -494,7 +494,7 @@ internal static class ImpArchetypeHandlers
 			}
 			else if (behavior == ImpBehaviorKind.DirectionalThrust)
 			{
-				ImpSpatialGrid.QueryCapsule(origin, origin + facing * range, 0.55f * area, _queryBuf);
+				ImpSpatialGrid.QueryCapsule(origin, origin + facing * range, 0.26f * area, _queryBuf);
 			}
 			else
 			{
@@ -515,7 +515,7 @@ internal static class ImpArchetypeHandlers
 		private void FireSpinningAxe(Weapon w, CharacterController owner, Vector2 origin, Vector2 facing, WeaponDef def, float area, float speed, int amount, float baseDmg, bool isFire, ImpStatusType status, float statusDur)
 		{
 			int count = Math.Clamp(amount, 1, 4);
-			float orbitR = (def.OrbitRadius > 0f ? def.OrbitRadius : 1.8f) * area;
+			float orbitR = (def.OrbitRadius > 0f ? def.OrbitRadius * 0.46f : 0.85f) * area;
 			float startBase = Mathf.Atan2(facing.y, facing.x) * 57.29578f;
 
 			for (int i = 0; i < count; i++)
@@ -535,7 +535,7 @@ internal static class ImpArchetypeHandlers
 					OrbitAngle = a,
 					AngularVel = 220f * speed,
 					AngularAccel = 190f * speed,
-					Radius = 0.85f * area,
+					Radius = 0.38f * area,
 					Area = area,
 					Damage = baseDmg * 0.9f,
 					Knockback = 1.0f,
@@ -596,7 +596,7 @@ internal static class ImpArchetypeHandlers
 					Duration = Math.Clamp(0.55f / speed, 0.30f, 0.80f),
 					IsParabolic = behavior != ImpBehaviorKind.OrbitalStrike,
 					ExplodeOnHit = true,
-					ExplosionRadius = Math.Max(1.45f, def.GroundZoneRadius > 0f ? def.GroundZoneRadius : 1.55f) * area,
+					ExplosionRadius = Math.Max(0.60f, def.GroundZoneRadius > 0f ? def.GroundZoneRadius * 0.46f : 0.68f) * area,
 					ExplosionSprite = def.ExplosionSprite,
 					ExplosionAudio = def.ExplosionAudioClip,
 					SpawnZoneOnImpact = true,
@@ -626,7 +626,7 @@ internal static class ImpArchetypeHandlers
 					Pos = origin,
 					Vel = dir * (10.0f * speed),
 					BaseSpeed = 10.0f * speed,
-					Radius = 0.72f * area,
+					Radius = 0.34f * area,
 					Area = area,
 					Damage = baseDmg,
 					Knockback = 0.4f,
@@ -659,7 +659,7 @@ internal static class ImpArchetypeHandlers
 					Pos = origin,
 					Vel = dir * (11.5f * speed),
 					BaseSpeed = 11.5f * speed,
-					Radius = 0.75f * area,
+					Radius = 0.36f * area,
 					Area = area,
 					Damage = baseDmg * 1.2f,
 					Knockback = 0.5f,
@@ -696,7 +696,7 @@ internal static class ImpArchetypeHandlers
 					Pos = origin,
 					Vel = dir * (14.5f * speed),
 					BaseSpeed = 14.5f * speed,
-					Radius = 0.65f * area,
+					Radius = 0.30f * area,
 					Area = area,
 					Damage = baseDmg,
 					HitVfx = def.HitVfxType,
@@ -724,7 +724,7 @@ internal static class ImpArchetypeHandlers
 					Actor = actor,
 					Pos = pos,
 					BaseSpeed = 8.8f * speed,
-					Radius = 0.9f * area,
+					Radius = 0.42f * area,
 					Area = area,
 					Damage = baseDmg * 1.15f,
 					HitVfx = def.HitVfxType,
@@ -753,7 +753,7 @@ internal static class ImpArchetypeHandlers
 				return;
 			}
 
-			ImpSpatialGrid.QueryCircle(origin, 2.05f * area, _queryBuf);
+			ImpSpatialGrid.QueryCircle(origin, 0.64f * area, _queryBuf);
 			for (int i = 0; i < _queryBuf.Count; i++)
 			{
 				if (ImpWeaponEngine.DealWeaponDamage(rig.Weapon, _queryBuf[i], baseDmg, rig.Def.HitVfxType, 0.8f, isFire))
@@ -777,8 +777,8 @@ internal static class ImpArchetypeHandlers
 			float dmg = Math.Max(8f, weapon.PPower() * 14f);
 
 			if (!string.IsNullOrEmpty(def.ExplosionAudioClip)) SoundPatches.PlayWeaponClip(def.ExplosionAudioClip);
-			SpawnOneShotVfx(def.ExplosionSprite, origin, 1.75f * area, 22f, 1);
-			ImpSpatialGrid.QueryCircle(origin, 2.25f * area, _queryBuf);
+			SpawnOneShotVfx(def.ExplosionSprite, origin, 1.70f * area, 22f, 1);
+			ImpSpatialGrid.QueryCircle(origin, 0.85f * area, _queryBuf);
 			for (int i = 0; i < _queryBuf.Count; i++)
 			{
 				ImpWeaponEngine.DealWeaponDamage(weapon, _queryBuf[i], dmg, def.HitVfxType, 2.2f);
@@ -812,11 +812,11 @@ internal static class ImpArchetypeHandlers
 			try { if (rig.Owner.IsDead) return; } catch { return; }
 			ImpWeaponEngine.GetWeaponOrigin(rig.Weapon, out Vector2 origin, out _);
 			float area = Math.Max(0.6f, rig.Weapon.PArea());
-			float scale = 1.6f * area;
+			float scale = 1.28f * area;
 
 			SyncActor(rig.BaseLayer, origin, scale);
 			SyncActor(rig.CircleLayer, origin, scale * 0.92f);
-			SyncActor(rig.ShieldLayer, origin, 1.1f * area);
+			SyncActor(rig.ShieldLayer, origin, 0.72f * area);
 
 			if (rig.CircleLayer != null && (Object)(object)rig.CircleLayer.Transform != (Object)null)
 			{
@@ -828,9 +828,9 @@ internal static class ImpArchetypeHandlers
 			{
 				rig.PulseTimer += dt;
 				float t = Math.Clamp(rig.PulseTimer / 0.65f, 0f, 1f);
-				float s = Mathf.Lerp(0.25f, 1.1f, t) * scale;
+				float s = Mathf.Lerp(0.22f, 1.04f, t) * scale;
 				rig.PulseLayer.Transform.position = new Vector3(origin.x, origin.y, 0f);
-				rig.PulseLayer.Transform.localScale = new Vector3(s, s, 1f);
+				rig.PulseLayer.SetWorldDiameter(s);
 				if ((Object)(object)rig.PulseLayer.SpriteRenderer != (Object)null)
 				{
 					Color c = rig.PulseLayer.SpriteRenderer.color;
@@ -1044,7 +1044,7 @@ internal static class ImpArchetypeHandlers
 		private void DetonateProjectile(LiveProjectile p)
 		{
 			if (!string.IsNullOrEmpty(p.ExplosionAudio)) SoundPatches.PlayWeaponClip(p.ExplosionAudio);
-			SpawnOneShotVfx(p.ExplosionSprite, p.Pos, Math.Max(1.0f, p.ExplosionRadius * 0.9f), 22f, 1);
+			SpawnOneShotVfx(p.ExplosionSprite, p.Pos, Math.Max(0.28f, p.ExplosionRadius * 2.10f), 22f, 1);
 
 			ImpSpatialGrid.QueryCircle(p.Pos, p.ExplosionRadius, _queryBuf);
 			for (int i = 0; i < _queryBuf.Count; i++)
@@ -1063,7 +1063,7 @@ internal static class ImpArchetypeHandlers
 				Sprite decal = !string.IsNullOrEmpty(p.Def?.GetVfx("decal")) ? ModAssets.GetCachedSprite(p.Def.GetVfx("decal")) : null;
 				float durSec = p.Def != null && p.Def.GroundZoneDurationMs > 0f ? p.Def.GroundZoneDurationMs * 0.001f : 2.6f;
 
-				ImpZoneActor za = ImpObjectPools.RentZone(p.Pos, frames, 16f, decal, 1.35f * p.Area, topOrder: 2, decalOrder: -90, blendMode: p.IsFire ? 1 : 0);
+				ImpZoneActor za = ImpObjectPools.RentZone(p.Pos, frames, 16f, decal, Math.Max(0.85f, p.ExplosionRadius * 2.0f), topOrder: 2, decalOrder: -90, blendMode: p.IsFire ? 1 : 0);
 				bool isShaderSlide = p.Behavior == ImpBehaviorKind.SlidingShaderZone;
 				if (isShaderSlide && !string.IsNullOrEmpty(p.Def?.GetMat("zone")))
 				{
@@ -1211,9 +1211,9 @@ internal static class ImpArchetypeHandlers
 			if (p.TetherLine != null) ImpObjectPools.ReturnLine(p.TetherLine);
 		}
 
-		private static ImpProjectileActor CreateLayeredActor(Vector2 pos, string key, float scale, int sortOrder, int blendMode, Color color)
+		private static ImpProjectileActor CreateLayeredActor(Vector2 pos, string key, float worldDiameter, int sortOrder, int blendMode, Color color)
 		{
-			ImpProjectileActor a = ImpObjectPools.RentProjectile(pos, 0f, scale, sortOrder, blendMode);
+			ImpProjectileActor a = ImpObjectPools.RentProjectile(pos, 0f, 1f, sortOrder, blendMode);
 			if (!string.IsNullOrEmpty(key))
 			{
 				List<Sprite> frames = ModAssets.GetAnimationFrames(key);
@@ -1225,23 +1225,25 @@ internal static class ImpArchetypeHandlers
 				}
 			}
 			if ((Object)(object)a.SpriteRenderer != (Object)null) a.SpriteRenderer.color = color;
+			a.SetWorldDiameter(worldDiameter);
 			return a;
 		}
 
-		private static void SyncActor(ImpProjectileActor a, Vector2 pos, float scale)
+		private static void SyncActor(ImpProjectileActor a, Vector2 pos, float worldDiameter)
 		{
 			if (a == null || (Object)(object)a.Transform == (Object)null) return;
 			a.Transform.position = new Vector3(pos.x, pos.y, 0f);
-			a.Transform.localScale = new Vector3(scale, scale, 1f);
+			a.SetWorldDiameter(worldDiameter);
 		}
 
-		private static void SpawnOneShotVfx(string spriteOrPrefix, Vector2 pos, float scale, float fps, int blendMode)
+		private static void SpawnOneShotVfx(string spriteOrPrefix, Vector2 pos, float worldDiameter, float fps, int blendMode)
 		{
 			if (string.IsNullOrEmpty(spriteOrPrefix)) return;
 			List<Sprite> frames = ModAssets.GetAnimationFrames(spriteOrPrefix);
 			if (frames == null || frames.Count == 0) return;
-			ImpProjectileActor fx = ImpObjectPools.RentProjectile(pos, 0f, scale, 18, blendMode);
+			ImpProjectileActor fx = ImpObjectPools.RentProjectile(pos, 0f, 1f, 18, blendMode);
 			fx.ConfigureAnimation(frames, fps, loop: false, hideOnComplete: true);
+			fx.SetWorldDiameter(worldDiameter);
 			ImpWeaponEngine.SchedulePoolReturn(fx, Math.Max(0.14f, frames.Count / fps));
 		}
 
