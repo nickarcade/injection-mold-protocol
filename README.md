@@ -5,9 +5,9 @@
 [![Mod Loader: MelonLoader / LemonLoader](https://img.shields.io/badge/Loader-MelonLoader%20%7C%20LemonLoader-orange.svg)](#requirements)
 [![Clean-Room Code Only](https://img.shields.io/badge/Assets-Zero%20Redistributed%20IP-informational.svg)](#legal--ownership-notice)
 
-**Injection Mold Protocol** is a clean-room, cross-platform **Vampire Survivors** (tested on `v1.16.111`) DLC-framework mod (built in C# / IL2CPP with [`Harmony`](https://github.com/pardeike/Harmony) and [`Il2CppInterop`](https://github.com/BepInEx/Il2CppInterop)) that registers a synthetic DLC pack category (`Injection Mold Protocol`) across Character Select, Collection (`Sort by Version`), and Banish/Seal menus, loads [`Customello`](https://github.com/Californ1a/Customello)-format character packages, and drives data-driven weapon archetypes, status effects, keyword-matched Squad followers, compiled Unity shaders, and cross-platform audio.
+**Injection Mold Protocol** is a clean-room, cross-platform **Vampire Survivors** DLC-framework mod (built in C# / IL2CPP with [`Harmony`](https://github.com/pardeike/Harmony) and [`Il2CppInterop`](https://github.com/BepInEx/Il2CppInterop)) that registers a synthetic DLC pack category (`Injection Mold Protocol`) across Character Select, Collection (`Sort by Version`), and Banish/Seal menus, loads [`Customello`](https://github.com/Californ1a/Customello)-format character packages, and drives data-driven weapon archetypes, status effects, keyword-matched Squad followers, compiled Unity shaders, and cross-platform audio.
 
-> **Why the name?** Following Vampire Survivors' punny DLC naming tradition, *Injection Mold Protocol* nods to plastic-sprue tabletop miniatures while keeping the repository 100% free of third-party trademarks and copyrighted content.
+> **Why the name?** I wanted to follow Vampire Survivors' punny DLC naming tradition. *Injection Mold Protocol* nods to plastic-sprue tabletop miniatures while keeping the repository 100% free of third-party trademarks and copyrighted content. Injection Mold... Injection Protocol... get it?
 
 > [!WARNING]
 > **Performance Issues & Bugs Disclosure:** This project is experimental, early-stage software. **Expect lots of bugs, rough edges, and noticeable performance issues**—including frame-rate drops during heavy projectile/VFX density, GC/pooling hitches, Android thermal throttling, incomplete weapon or status-effect edge cases, and occasional visual alignment quirks. It is too large to maintain as a one-person project—see [How You Can Help](#how-you-can-help) if you want to pitch in!
@@ -16,11 +16,11 @@
 
 ## Legal & Ownership Notice
 
-- **You MUST legally own both _Vampire Survivors_ and the donor title** whose assets you choose to import locally.
+- **You MUST legally own both _Vampire Survivors_ and the donor title** whose assets you choose to import locally. The **donor title** being _Warhammer Survivors_.
 - **Zero copyrighted or trademarked assets are included in this repository.** There are no `.png` sprites, `.ogg`/`.wav` audio clips, `.shader`/`.shadergraph` files, `.bundle` AssetBundles, game `.dll` binaries, or copyrighted character/weapon names or lore descriptions in this repository or its git history.
 - All game assets, localized names/descriptions, and shaders are extracted **locally on your own machine** from your own legally purchased installation using the clean-room scripts in [`tools/`](tools/).
-- This project is an independent, unofficial community mod and is not affiliated with or endorsed by poncle or any third-party IP holder.
-- Free official Vampire Survivors DLCs are **not** unlocked or modified by this mod.
+- This project is an independent, unofficial community mod and is not affiliated with or endorsed by Poncle Limited or any third-party IP holder.
+- Free official Vampire Survivors DLCs, Emerald Diorama and Ante Chamber, are **not** unlocked or modified by this mod. If you're on PC, you'll probably be fine. If you're on Android, you'll have to manually enable them yourself if they do not appear.
 
 ---
 
@@ -53,18 +53,18 @@ One compiled assembly (`InjectionMoldProtocol.dll`) runs across **all PC storefr
 
 ## Roadmap & Scope
 
-Because this project focuses on bringing donor combat mechanics cleanly into **Vampire Survivors**, here is what is planned versus intentionally out of scope:
-
-### Planned / To Be Included
+### Planned / To Be Included If I Feel Like Getting To It and/or If People Contribute 
 - **OST Music**: Local extraction and playback of donor game background music tracks.
 - **Possible DLC Characters**: Expanding extractor and runtime support for additional donor DLC characters and their signature kits.
 - **Status Effect Improvements**: More faithful damage/stacking/refresh rules, better visual feedback, and reduced per-frame overhead.
 - **Squad System Improvements**: Smarter follower formation/animations, cleaner faction/keyword matching and evolution handoffs, and lower overhead.
 - **Other Donor Game Elements**: Passives, relic selectors, UI polish, and clean-room HLSL / Shader Graph replacements (`ImpCustomShaderNodes.hlsl`) to eventually eliminate the AssetRipper Premium dependency.
+- **Maybe Cut Content or Stuff From the Public Demos**
+- **Maybe Custom user-generated content themed around WS**
 
 ### Not Planned / Out of Scope
-- **Stages / Maps from the Donor Game**: Not planned—donor stages are cookie-cutter map layouts that do not add meaningful variety over Vampire Survivors' built-in stages.
-- **Progression / Unlock System from the Donor Game**: Not planned—all extracted characters and weapons are intended to be immediately playable in Vampire Survivors; players who want the donor game's progression loop can play the donor game directly.
+- **Stages / Maps from the Donor Game**: Not planned—WS stages are banal and uninspired cookie-cutter, infinite square maps. The textures and art are cool though.
+- **Progression / Unlock System from the Donor Game**: Just go play _Warhammer Survivors_ for that instead.
 
 ---
 
@@ -72,11 +72,11 @@ Because this project focuses on bringing donor combat mechanics cleanly into **V
 
 **This cannot be built and maintained as a one-person project.** Contributions of all sizes are welcome (as long as PRs remain strictly clean-room with zero copyrighted assets or decompiled donor code):
 
-- **Dynamic Analysis & Performance Profiling**: Use tools like [`Frida`](https://github.com/frida/frida), Unity Profiler, Android Perfetto / GPU counters, or custom [`Harmony`](https://github.com/pardeike/Harmony) frame-timing hooks to catch GC allocations, `ImpSpatialGrid` / `ImpObjectPools` bottlenecks, shader stalls, and Android thermal throttling.
+- **Dynamic Analysis & Performance Profiling**: Use tools like [`Frida`](https://github.com/frida/frida), Cheat Engine, x64dbg, Unity Profiler, Android Perfetto / GPU counters, or custom [`Harmony`](https://github.com/pardeike/Harmony) frame-timing hooks to catch GC allocations, `ImpSpatialGrid` / `ImpObjectPools` bottlenecks, shader stalls, and Android thermal throttling.
 - **Learning & Documenting Runtime Game Behavior**: Help trace how **Vampire Survivors** (`Il2CppVampireSurvivors.Runtime`) and donor assemblies behave at runtime (weapon evolution gates, `PickupMode`, `AIType.Conga`, localization hooks, and status interactions).
-- **Reverse Engineering & Decompilation**: Use [`rea`](https://github.com/morluto/rea), [`kuna`](https://github.com/Noelo-Lab/kuna), [`universal-modder`](https://github.com/rehan-remade/universal-modder), Ghidra, or Binary Ninja to document clean-room behavioral specs for weapons, passives, and enemy status effects.
-- **C# / IL2CPP / Unity Shader Coding**: Help optimize hot combat loops, eliminate per-frame allocations, fix edge-case weapon handlers, improve the Squad System & Status Effects, or author clean-room Shader Graph / HLSL replacements.
-- **Contributing Using LLMs & Agentic Tools**: Contributors using coding/RE agents (such as Antigravity CLI, Gemini CLI, Claude Code, or Codex paired with [`rea`](https://github.com/morluto/rea), [`kuna`](https://github.com/Noelo-Lab/kuna), [`universal-modder`](https://github.com/rehan-remade/universal-modder), and MCP servers) are very welcome—use agents to synthesize clean-room behavior specs, hunt bugs in logs, write validators, and submit reviewed, tested PRs.
+- **Reverse Engineering & Decompilation**: Use [`rea`](https://github.com/morluto/rea), [`kuna`](https://github.com/Noelo-Lab/kuna), [`universal-modder`](https://github.com/rehan-remade/universal-modder), Ghidra, IDA, angr or Binary Ninja to document clean-room behavioral specs for weapons, passives, and enemy status effects (`kuna` is king).
+- **C# / IL2CPP / Unity Shader Coding**: Help optimize hot combat loops, eliminate per-frame allocations, fix edge-case weapon handlers, improve the Squad System & Status Effects, or author clean-room Shader Graph / HLSL replacements. You must use the premium version of AssetRipper for shader decompilation.
+- **Contributing Using LLMs & Agentic Tools**: Contributors using coding/RE agents paired with [`rea`](https://github.com/morluto/rea), [`kuna`](https://github.com/Noelo-Lab/kuna), [`universal-modder`](https://github.com/rehan-remade/universal-modder) are welcome as long as they are reviewed prior to pulling a PR—use agents to synthesize clean-room behavior specs, hunt bugs in logs, write validators, and submit reviewed, tested PRs.
 - **Filing Detailed Bug Reports**: Test on PC (Steam / Xbox / Epic) or Android and open [Bug Reports](.github/ISSUE_TEMPLATE/bug_report.yml) with exact reproduction steps, frame-time / stutter notes, and `MelonLoader/Latest.log` excerpts *(remember: do not report shader/VFX glitches if using AssetRipper Free without compiled shader bundles)*.
 - **Tooling, Testing & CI**: Improve [`tools/imp_extract.py`](tools/imp_extract.py) and [`tools/validate_pack.py`](tools/validate_pack.py), add automated unit tests for keyword/scaling math, or set up GitHub Actions build checks.
 
@@ -86,13 +86,13 @@ Because this project focuses on bringing donor combat mechanics cleanly into **V
 
 ### Toolchain (Original Repositories)
 - **[`MelonLoader`](https://github.com/LavaGang/MelonLoader)**: Universal Unity mod loader used on PC (alongside **[`Harmony`](https://github.com/pardeike/Harmony)** for runtime method patching and **[`Il2CppInterop`](https://github.com/BepInEx/Il2CppInterop)** for IL2CPP/CoreCLR interop).
-- **[`LemonLoader`](https://github.com/LemonLoader/MelonLoader)** & **[`MelonLoaderInstaller`](https://github.com/LemonLoader/MelonLoaderInstaller)** (and local `LemonGX` CLI wrappers built with **[`CLI-Anything`](https://github.com/HKUDS/CLI-Anything)**): Android IL2CPP MelonLoader patching and deployment pipeline.
+- **[`LemonLoader`](https://github.com/LemonLoader/MelonLoader)** & **[`MelonLoaderInstaller`](https://github.com/LemonLoader/MelonLoaderInstaller)** (and local `LemonGX` CLI wrappers built with **[`CLI-Anything`](https://github.com/HKUDS/CLI-Anything)**): Android IL2CPP MelonLoader patching and deployment pipeline. `LemonGX` paired with `CLI-Anything` allows for quicker and easier patching, but you do you.
 - **[`rea`](https://github.com/morluto/rea) (Reverse Engineer Anything)**: Orchestrated structured static binary reconnaissance across IL2CPP `libil2cpp.so` / `GameAssembly.dll` symbols, cross-referencing weapon classes, `DlcSystem` methods, and character registries.
 - **[`kuna`](https://github.com/Noelo-Lab/kuna)**: Native ARM64/x64 decompiler backend (paired with `rea --provider kuna`) used to inspect IL2CPP method prologues, verify Harmony detour safety thresholds on ARM64, and synthesize clean-room specifications.
 - **[`universal-modder`](https://github.com/rehan-remade/universal-modder) (`um`)**: Used for engine reconnaissance (`um scan`), Unity IL2CPP route selection, and pre-release clean-room lint verification (`um publish check`).
-- **[`Customello`](https://github.com/Californ1a/Customello)**: Adopted as the on-disk character package schema (`character.json`, `localization.json`, `charsel.png`, `sprites/*.png`) for Vampire Survivors' `RegisterWorkshopCharacter` pipeline.
-- **[`AssetRipper`](https://github.com/AssetRipper/AssetRipper)**: Used **locally by the end user** (Premium with `ShaderExportMode: 2` recommended) to export textures, Sprite slices, audio clips, localized character/weapon metadata, prefab YAML, and decompiled ShaderLab/HLSL shaders from their own legally owned donor game copy.
-- **[`Frida`](https://github.com/frida/frida)** *(recommended for contributors)*: Dynamic instrumentation toolkit recommended for live performance profiling and runtime inspection on PC and Android.
+- **[`Customello`](https://github.com/Californ1a/Customello)**: Adopted as the on-disk character package schema (`character.json`, `localization.json`, `charsel.png`, `sprites/*.png`) for Vampire Survivors' `RegisterWorkshopCharacter` pipeline. May eventually be deprecated in place of the official Vampire Survivors character importer which is basically the same thing, but whatever.
+- **[`AssetRipper`](https://github.com/AssetRipper/AssetRipper)**: Used **locally by the end user** (Premium with `ShaderExportMode: 2` recommended) to export textures, Sprite slices, audio clips, localized character/weapon metadata, prefab YAML, and decompiled ShaderLab/HLSL shaders from their own legally owned donor game copy. You can learn about AssetRipper Premium and purchase it for a small fee here: https://assetripper.com/premium/get/
+- **[`Frida`](https://github.com/frida/frida)** *(recommended for contributors)*: Dynamic instrumentation toolkit recommended for live performance profiling and runtime inspection on PC and Android. Pair `Frida` with an LLM for superpowers.
 
 ### AI Disclosure
 This mod and clean-room extraction toolchain were developed with AI-assisted engineering and reverse-engineering workflows (Antigravity CLI & Gemini models paired with `rea`, `kuna`, and `universal-modder`), with live builds and runtime validation performed against Vampire Survivors `v1.16.111`.
@@ -113,7 +113,7 @@ This mod and clean-room extraction toolchain were developed with AI-assisted eng
 
 ### On Android
 1. A legal Android copy of **Vampire Survivors** (`v1.16.111` tested).
-2. **[`LemonLoader`](https://github.com/LemonLoader/MelonLoader)** / **[`MelonLoaderInstaller`](https://github.com/LemonLoader/MelonLoaderInstaller)** (or `LemonGX` with [`CLI-Anything`](https://github.com/HKUDS/CLI-Anything)) applied to Vampire Survivors.
+2. **[`LemonLoader`](https://github.com/LemonLoader/MelonLoader)** / **[`MelonLoaderInstaller`](https://github.com/LemonLoader/MelonLoaderInstaller)** (or `LemonGX` with [`CLI-Anything`](https://github.com/HKUDS/CLI-Anything)) applied to Vampire Survivors. `LemonGX` supports more recent versions of Unity on Android.
 3. A PC (or Unity 6 build environment) to run [`tools/imp_extract.py`](tools/imp_extract.py) and (if using AssetRipper Premium) compile `imp_shaders_android.bundle` from your legally owned donor game.
 
 ---
@@ -122,7 +122,7 @@ This mod and clean-room extraction toolchain were developed with AI-assisted eng
 
 > **Current Shader Pipeline (AssetRipper Premium Recommended):**  
 > **AssetRipper Premium** (`ShaderExportMode: 2`) is **highly recommended** for properly decompiled shaders and any other assets that require Premium export. **AssetRipper Free is okay to use**, as `imp_extract.py` skips `DummyShader` stubs and the mod automatically falls back to Vampire Survivors' built-in URP 2D materials — however, **shaders and VFX may appear glitched, flat, or render improperly** without Premium. **Do not open GitHub issues for shader/VFX glitches if you used AssetRipper Free.**  
-> **Roadmap:** Future releases aim to replace this with clean-room open-source shader reimplementations so AssetRipper Premium will no longer be required.
+> **Roadmap:** Future releases aim to replace this with clean-room open-source shader reimplementations so AssetRipper Premium will no longer be required if I decided to further pursue this project.
 
 ### Step 1: Extract Your Local Pack
 Either export your legally owned donor game in [`AssetRipper`](https://github.com/AssetRipper/AssetRipper) (with **Shader Export Mode = Decompile**) and point `imp_extract.py` at the exported folder:
@@ -174,7 +174,7 @@ python3 tools/validate_pack.py --pack "./UserData/InjectionMoldProtocol"
 
 ---
 
-## Installation
+## Installation (just use AI to do it for you)
 
 ### PC (Steam / Xbox for PC / Microsoft Store / Epic Games)
 1. Install **[`MelonLoader`](https://github.com/LavaGang/MelonLoader)** onto `VampireSurvivors.exe` and launch once to generate `MelonLoader/Il2CppAssemblies/`.
@@ -200,7 +200,7 @@ python3 tools/validate_pack.py --pack "./UserData/InjectionMoldProtocol"
 
 ---
 
-## Building from Source
+## Building from Source (again, use AI to do it for you)
 
 See [`docs/BUILDING.md`](docs/BUILDING.md) for full instructions on building [`src/InjectionMoldProtocol.csproj`](src/InjectionMoldProtocol.csproj) against Steam, Xbox for PC / Microsoft Store, Epic Games, or extracted Android `Il2CppAssemblies`.
 
@@ -214,16 +214,6 @@ Or specify a custom game directory:
 dotnet build src/InjectionMoldProtocol.csproj -c Release \
   -p:VampireSurvivorsDir="C:\XboxGames\Vampire Survivors\Content"
 ```
-
----
-
-## Changelog
-
-### `v3.2.0` *(Current)*
-- Added clean-room `WeaponEngine/` (`ImpWeaponEngine`, `ImpSpatialGrid`, `ImpObjectPools`, `ImpStatusEngine`, 19 `ImpArchetypeHandlers`, `ImpWeaponSelectorUI`) and prefab YAML extraction in [`tools/imp_extract.py`](tools/imp_extract.py).
-- Calibrated 100-PPU world-unit hit radii and normalized projectile/explosion sprite diameters across `ImpWeaponEngine`.
-- Upgraded the Squad System to hydrate `FactionKeywords` & `Keywords` from `imp_weapon_params.json`, match dual faction+keyword rules, reuse active matching Conga followers, filter `alwaysHidden` companions, and apply `PickupMode.IgnoreAll` + `PermanentInvulnerability`.
-- Enforced `"Injection Mold Protocol"` on `DLCSealItem.RefreshText` and `MegaSealPanel.Start` so the pre-menu DLC seal screen never renders raw localization keys.
 
 ---
 
