@@ -49,6 +49,11 @@ One compiled assembly (`InjectionMoldProtocol.dll`) runs across **all PC storefr
   - Cross-platform audio engine supporting Unity `AudioClip` AssetBundles (`imp_audio_pc.bundle` / `imp_audio_android.bundle`), reflection-invoked Android `SoundPool` for loose `.ogg` clips (zero compile-time dependency on `UnityEngine.AndroidJNIModule.dll`), and Windows `winmm.dll` `.wav` fallback.
 - **ARM64 & x64 IL2CPP Stability**: Avoids unsafe value-type struct Harmony detours and short ARM64 inline trampolines so the same DLL runs cleanly on both desktop x64 and Android ARM64 `libcoreclr`.
 
+<img width="1440" height="3040" alt="Screenshot_20261122-013917_Vampire Survivors" src="https://github.com/user-attachments/assets/28f9bbd2-7b32-432b-afbd-2e2d508fae10" />
+<img width="1440" height="3040" alt="Screenshot_20261122-013940_Vampire Survivors" src="https://github.com/user-attachments/assets/82ab9a61-399f-4599-bf4c-9a509e1c2067" />
+<img width="1440" height="3040" alt="Screenshot_20261122-013957_Vampire Survivors" src="https://github.com/user-attachments/assets/93629b03-ff72-4a41-bbb2-2ea33e530c0e" />
+<img width="1440" height="3040" alt="Screenshot_20261122-014007_Vampire Survivors" src="https://github.com/user-attachments/assets/e926519d-5280-446d-bfa7-1aa0c32b4ac9" />
+
 ---
 
 ## Roadmap & Scope
