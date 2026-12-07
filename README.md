@@ -16,7 +16,7 @@
 
 ## Legal & Ownership Notice
 
-- **You MUST legally own both _Vampire Survivors_ and the donor title** whose assets you choose to import locally. The **donor title** being _Warhammer Survivors_.
+- **You MUST legally own both _Vampire Survivors_ and the donor title** whose assets you choose to import locally. The **donor titles** such as _Warhammer Survivors_.
 - **Zero copyrighted or trademarked assets are included in this repository.** There are no `.png` sprites, `.ogg`/`.wav` audio clips, `.shader`/`.shadergraph` files, `.bundle` AssetBundles, game `.dll` binaries, or copyrighted character/weapon names or lore descriptions in this repository or its git history.
 - All game assets, localized names/descriptions, and shaders are extracted **locally on your own machine** from your own legally purchased installation using the clean-room scripts in [`tools/`](tools/).
 - This project is an independent, unofficial community mod and is not affiliated with or endorsed by Poncle Limited or any third-party IP holder.
