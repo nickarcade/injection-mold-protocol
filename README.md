@@ -39,15 +39,10 @@ One compiled assembly (`InjectionMoldProtocol.dll`) runs across **all PC storefr
 
 ## Key Features
 
-- **Native DLC Pack Categorization**: Registers a synthetic `DlcData` entry (`Injection Mold Protocol`) and custom `ContentGroupType` so imported characters and weapons filter cleanly alongside official DLCs in Character Select, Collection (`Sort by Version`), and `MegaSealPanel` (`Banish DLC`).
-- **Customello Character Package Loader**: Automatically discovers and registers `CustomCharacters/<CharacterId>/` folders (`character.json`, `localization.json`, `charsel.png`, `sprites/*.png`, `keywords`, `factionKeywords`, and `alwaysHidden`) through Vampire Survivors' `RuntimeCharacters.Workshop` pipeline.
-- **Data-Driven Native Weapon Engine (`WeaponEngine/`)**: Clean-room C# combat runtime (`ImpWeaponEngine`, 50 ms `ImpSpatialGrid`, reusable `ImpObjectPools`, 12-type `ImpStatusEngine`, 19 `ImpBehaviorKind` handlers in `ImpArchetypeHandlers`, 100-PPU world-unit radius & normalized sprite scaling, and interactive touch/controller `ImpWeaponSelectorUI` draft modal) driven purely by `weapons.json` and generic Unity `.prefab` YAML fields in `imp_weapon_params.json`.
+- **Native DLC Pack Categorization**: 
+- **Character Package Loader**: 
 - **12+ Weapon Archetypes & 18 Status Effects**: Clean-room implementations of `ExplosiveBolt`, `FlameStream`, `MeleeSweep`, `LaserBeam`, `ThermalBeam`, `SpreadShot`, `ChainLightning`, `OrbitWeapon`, `Boomerang`, `GroundZone`, `DropStrike`, `AreaPulse`, `AuraField`, and more, plus status effects (DoTs, debuffs, crowd control, and self-buffs) driven by your locally generated `weapons.json`, `imp_weapon_params.json`, and `status_effects.json`.
-- **Faction & Keyword Squad System**: Data-driven follower recruitment (`FactionKeywords` and `Keywords` hydrated from `weapons.json` / `imp_weapon_params.json` and donor character JSONs). Equipping a mismatched weapon reuses an already-active compatible follower or spawns a new invincible Conga-formation NPC follower (`PickupMode.IgnoreAll`) who fires projectiles, auras, ground zones, and weapon rigs from their own position while keeping the weapon in your inventory for HUD, level-ups, and chest evolutions.
-- **Cross-Platform Shaders & Audio**:
-  - Dynamically loads platform-specific Unity 6 shader bundles (`imp_shaders_pc.bundle` on PC, `imp_shaders_android.bundle` on Android) via `AssetBundle.LoadAllAssetsAsync`.
-  - Cross-platform audio engine supporting Unity `AudioClip` AssetBundles (`imp_audio_pc.bundle` / `imp_audio_android.bundle`), reflection-invoked Android `SoundPool` for loose `.ogg` clips (zero compile-time dependency on `UnityEngine.AndroidJNIModule.dll`), and Windows `winmm.dll` `.wav` fallback.
-- **ARM64 & x64 IL2CPP Stability**: Avoids unsafe value-type struct Harmony detours and short ARM64 inline trampolines so the same DLL runs cleanly on both desktop x64 and Android ARM64 `libcoreclr`.
+- **Squad System**
 
 <img width="1440" height="3040" alt="Screenshot_20261122-013917_Vampire Survivors" src="https://github.com/user-attachments/assets/28f9bbd2-7b32-432b-afbd-2e2d508fae10" />
 <img width="1440" height="3040" alt="Screenshot_20261122-013940_Vampire Survivors" src="https://github.com/user-attachments/assets/82ab9a61-399f-4599-bf4c-9a509e1c2067" />
