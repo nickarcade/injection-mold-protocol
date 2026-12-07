@@ -5,7 +5,7 @@
 [![Mod Loader: MelonLoader / LemonLoader](https://img.shields.io/badge/Loader-MelonLoader%20%7C%20LemonLoader-orange.svg)](#requirements)
 [![Clean-Room Code Only](https://img.shields.io/badge/Assets-Zero%20Redistributed%20IP-informational.svg)](#legal--ownership-notice)
 
-**Injection Mold Protocol** is a clean-room, cross-platform **Vampire Survivors** DLC-framework mod (built in C# / IL2CPP with [`Harmony`](https://github.com/pardeike/Harmony) and [`Il2CppInterop`](https://github.com/BepInEx/Il2CppInterop)) that registers a synthetic DLC pack category (`Injection Mold Protocol`) across Character Select, Collection (`Sort by Version`), and Banish/Seal menus, loads [`Customello`](https://github.com/Californ1a/Customello)-format character packages, and drives data-driven weapon archetypes, status effects, keyword-matched Squad followers, compiled Unity shaders, and cross-platform audio.
+**Injection Mold Protocol** is a clean-room, cross-platform **Vampire Survivors** DLC-framework mod that registers a synthetic DLC pack category (`Injection Mold Protocol`) across Character Select, drives data-driven weapon archetypes, status effects, keyword-matched Squad followers, compiled shaders, and cross-platform audio.
 
 > **Why the name?** I wanted to follow Vampire Survivors' punny DLC naming tradition. *Injection Mold Protocol* nods to plastic-sprue tabletop miniatures while keeping the repository 100% free of third-party trademarks and copyrighted content. Injection Mold... Injection Protocol... get it?
 
@@ -16,7 +16,7 @@
 
 ## Legal & Ownership Notice
 
-- **You MUST legally own both _Vampire Survivors_ and the donor title** whose assets you choose to import locally. The **donor titles** such as _Warhammer Survivors_.
+- **You MUST legally own both _Vampire Survivors_ (duh) and the donor title** whose assets you choose to import locally. The **donor titles** such as _Warhammer Survivors_.
 - **Zero copyrighted or trademarked assets are included in this repository.** There are no `.png` sprites, `.ogg`/`.wav` audio clips, `.shader`/`.shadergraph` files, `.bundle` AssetBundles, game `.dll` binaries, or copyrighted character/weapon names or lore descriptions in this repository or its git history.
 - All game assets, localized names/descriptions, and shaders are extracted **locally on your own machine** from your own legally purchased installation using the clean-room scripts in [`tools/`](tools/).
 - This project is an independent, unofficial community mod and is not affiliated with or endorsed by Poncle Limited or any third-party IP holder.
